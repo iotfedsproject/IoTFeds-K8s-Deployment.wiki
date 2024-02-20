@@ -143,14 +143,15 @@ certbot --manual certonly --preferred-challenges dns -d <domain name> --email <a
 * `sudo chown -R {user}:{group} nginx-certificates`
 *	Εκτέλεση του symbIoTe L1/L2 Cloud services Docker Stack
 o	Η αναπτυξηά (deployment) γίνεται μέσα από τον φάκελο iotfedsL2-cloud που έχουμε δημιουργήσει και πρέπει να έχει την παρακάτω δομή:
- 
-Εικόνα 5: Δομή φακέλου διαμόρφωσης και ανάπτυκης του symbIoTe Cloud σε Docker Swarm.
-*	Εκτελούμε την εντολή docker swarm init αν ο κόμβος δεν είναι swarm manager. Χρησιμοποιούμε swarm mode ώστε τα Docker secrets να είναι κρυπτογραφημένα και διαθέσιμα μόνο στα swarm services και όχι σε standalone containers. 
-*	Η ανάπτυξη γίνεται με την εντολή docker stack deploy -c docker-compose-swarm-L2.yml   -c docker-compose-prod-swarm-L2.yml {docker stack name}
-όπου {docker stack name} είναι το όνομα που θα δώσουμε στο docker stack και χρησιμοποιήσαμε και παραπάνω για τη δημιουργία των volumes. 
-*	Με την εντολή docker stack ls μπορούμε να δούμε το stack και τον αριθμό των υπηρεσιών που δημιουργήθηκαν.
-*	Με την εντολή docker ps ελέγχουμε τη λίστα των μικρο-υπηρεσιών που τρέχουν στο {docker stack name} stack.
-*	Με την εντολή docker image ls ελέγχουμε ότι όλες οι εικόνες images έχουν δη-μιουργηθεί (π.χ. οι εικόνες γίνονται pull από το Docker Hub την πρώτη φορά). Περιμένουμε λίγο μέχρι ο αριθμός των tasks (replicas) για κάθε υπηρεσία παραπά-νω να μην είναι 0. 
-*	Με την εντολή docker logs <container id> -f μπορούμε να δούμε την κατάσταση μίας μικρουπηρεσίας και αν έχει σηκωθεί επιτυχώς. Σε αυτήν την περίπτωση θα εμφανίζεται το μήνυμα στα logs 'Started in … seconds (JVM running for …)'.
-*	 Με την εντολή docker stack rm {docker stack name} κατεβάζουμε το stackκαι  τις εφαρμογές που τρέχουν σε αυτό (Services, networks, secrets κλπ).
-*	 Με την εντολή docker swarm leave --force μπορούμε να σταματήσουμε το swarm mode του κόμβου.
+
+### Δημιουργία φακέλου για την εγκατάσταση του symbIoTe Cloud σε Kubernetes
+Για την ανάπτυξη του υποσυστήματος σε Kubernetes θα πρέπει να μετασχηματίσουμε τα αρχεία που διαμορφώσαμε στα προηγούμενα βήματα για την χρήση τους από το Kubernetes. Τα δεδομένα των αρχείων θα εισαχθούν σε αντικείμενο ConfigMap. Ακόμη θα πρέπει να γίνει και η εφαρμογή των αρχείων απαραίτητων για την εγκατάστασης της πλατφόρμας. 
+•	Στο αποθετήριο μπορούμε να βρούμε τα υπόλοιπα αρχεία απαραίτητα για την ε-γκατάσταση του συστήματος κάτω από το φάκελο cloud .
+•	Θα επεξεργαστούμε το αρχείο ingress-patch.json και θα αλλάξουμε τις τιμές του πεδίου value στη διεύθυνση από όπου θέλουμε να είναι προσβάσιμη η πλατφόρμα μας.
+•	Θα θέλαμε να δημιουργησουμε και ένα ξεχωσριστο namespace γιαυτη τη πλατ-φόρμα:
+kubectl create namespace <my-namespace>
+Ακόμη αλλάζουμε και την τιμη namespace στο kustomization.yaml
+•	Για την εφαρμογη των αρχείων αλλα και τη δημιοργεία οσων υοπλοίπονται εκτε-λούμαι στον φακλεο cloud την εντολή:
+kubect apply –k .
+•	Με την εντολή kubectl get pods ελέγχουμε τη λίστα των μικρο-υπηρεσιών που τρέχουν στο Kubernetes.
+•	Με την εντολή kubectl logs pod-name -f μπορούμε να δούμε την κατάσταση μίας μικρουπηρεσίας και αν έχει σηκωθεί επιτυχώς Σε αυτήν την περίπτωση θα εμφανί-ζεται το μήνυμα στα logs 'Started in … seconds (JVM running for …)'.
