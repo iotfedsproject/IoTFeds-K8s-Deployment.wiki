@@ -64,21 +64,6 @@ o	κανουμε ότι άλλαγές απαιτούνται μέσα στο φ
 o	υποβάλλουμε τις αλλαγές (commit):
 git commit -am "SymbIoTe Core configuration"
 cd ..
-### Δημιουργία docker volumes για την ανάπτυξη (deployment) σε Docker περιβάλλον 
-Τα παρακάτω βήματα γίνονται μέσα στο φάκελο configuration.
-Δημιουργούμε τα docker volumes για τη διατήρηση των CoreConfigProperties με την παρακάτω εντολή:
-`docker container run --rm -v $PWD/CoreConfigProperties:/source -v {docker stack name}_symbiote-vol-config:/home/CoreConfigProperties -w /source alpine cp -r . /home/CoreConfigProperties/`
-επιλέγοντας το όνομα {docker stack name}  που θέλουμε να δώσουμε στο docker stack όπως “symbiote-core”.
-Στη συνέχεια πρέπει να αντιγραφούν στο φάκελο configuration τα docker-compose files που απαιτούνται και είναι διαθέσιμα στο αποθετήριο:
--	docker-compose-swarm-core.yml 
--	docker-compose-prod-swarm-core.yml 
-Σε περίπτωση ύπαρξης διαμεσολαβητή (proxy) πρέπει να προστεθούν οι απαραίτητες ρυθμίσεις για τον διαμεσολαβητή (JAVA_HTTP_PROXY, JAVA_HTTPS_PROXY, JAVA_SOCKS_PROXY, JAVA_NON_PROXY_HOSTS) στο docker-compose-swarm-core.yml και docker-compose-prod-swarm-core.yml αρχεία.
-### Διαμόρφωση μικρο-υπηρεσίας NGINX για την ανάπτυξη (deployment) σε Docker περιβάλλον 
-Δημιουργούμε μέσα στον φάκελο configuration τον φάκελο nginx-certificates και αντιγράφουμε στον φάκελο nginx-certificates τα αρχεία πιστοποιητικών
-* fullchain.pem and privkey.pem που δημιουργήσαμε προηγουμένως στον φάκελο /etc/letsencrypt/live/<domain_name>/  (ή εναλλακτικά με symbolic links):
-* `sudo cp /etc/letsencrypt/live/{your domain}/fullchain.pem nginx-certificates/`
-* `sudo cp /etc/letsencrypt/live/{your domain}/privkey.pem nginx-certificates/`
-* `sudo chown -R {user}:{group} nginx-certificates`
 ### Ανάπτυξη σε περιβάλλον Kubernetes
 Για την ανάπτυξη του συστήματος σε Kubernetes θα πρέπει να μετασχηματίσουμε τα αρχεία που διαμορφώσαμε στα προηγούμενα βήματα για την χρήση τους από το Kubernetes. Τα δεδομένα των αρχείων θα εισαχθούν στα αντικείμενα Secret, ConfigMap.
 *	Η δημιουργία του Secret με το πιστοποιητικό για το Core AAM γίνεται ως εξής:
@@ -108,7 +93,7 @@ kubectl apply –f pvc/.
  
 Ο χρήστης συμπληρώνει τη φόρμα με τα επιθυμητά στοιχεία και κατεβάζει το αρχείο configuration.zip που περιέχει τα αρχεία παραμέτρων που απαιτούνται για την εγκατάσταση (deployment) των στοιχείων λογισμικού του symbIoTe Cloud σε Docker Swarm. 
  
-### Δημιουργία φακέλου για την εγκατάσταση του symbIoTe Cloud με Docker Swarm
+### Δημιουργία φακέλου για την εγκατάσταση του symbIoTe Cloud
 *	Ο χρήστης πρέπει να δημιουργήσει τον φάκελο για την εγκατάσταση, π.χ. iotfedsL2-cloud:
 mkdir iotfedsL2-cloud
 *	Μεταβαίνει στον φάκελο που δημιουργήθηκε:
@@ -123,36 +108,6 @@ symbIoTe.core.cloud.interface.url = [ https://iotfeds-symbiotecore.intracom-tele
 *	Στον φάκελο iotfedsL2-cloud:
 *	Στο αρχείο AuthenticationAuthorizationManager/cert.properties υπάρχουν οι παρά-μετροι για τη διεύθυνση του symbIoTe core AAM (που είναι διαθέσιμος μέσα από το coreInterface):
 coreAAMAddress = [https://iotfeds-symbiotecore.intracom-telecom.com/coreInterface](https://intracom-core.symbiote-h2020.eu/coreInterface) 
-*	 Υποβολή (commit) των αλλαγών:
-Μέσα στον φάκελο CloudConfigProperties εκτελούμε τις παρακάτω εντολές:
-* `rm -r .git`
-* `git init`
-* `git config user.email [you@example.com](mailto:you@example.com)`
-* `git config user.name "Your User Name"`
-* `git add .`
-* `git commit -m "Your platform’s name"`
-
-*	Δημιουργία Docker volume για την διατήρηση της παραμετροποίησης του φακέλου CloudConfigProperties:
-Μέσα στον φάκελο iotfedsL2-cloud εκτελούμε την επόμενη εντολή Docker αντικαθιστώντας το {docker stack name} με το επιθυμητό όνομα για τη δη-μιουργία του Docker stack (π.χ.,  iotfedsL2_cloud).
-docker container run --rm -v $PWD/CloudConfigProperties:/source -v {docker stack name} _symbiote-vol-config:/home/CloudConfigProperties -w /source alpine cp -r . /home/CloudConfigProperties/
-*	Διαμόρφωση των αρχείων Docker compose
-o	Αντιγράφουμε στο φάκελο iotfedsL2-cloud τα παρακάτω Docker compose αρχεία που είναι διαθέσιμα στο αποθετήριο κώδικα:
-`docker-compose-swarm-L2.yml `
-`docker-compose-prod-swarm-L2.yml `
-o	Σε περίπτωση ύπαρξης διακομιστή μεσολάβησης (proxy) στο docker-compose-swarm-L2.yml πρέπει να καθοριστούν οι σχετικές παράμετροι (proxy settings) αναλόγως: JAVA_HTTP_PROXY, JAVA_HTTPS_PROXY, JAVA_NON_PROXY_HOSTS
-*	Διαμόρφωση της μικρο-υπηρεσίας NGINX που τρέχει στο symbIoTe Cloud L2 ser-vices docker stack
-o	Η διαμόρφωση αφορά τα αρχεία nginx.conf και nginx-prod.conf που βρίσκο-νται στον φακελο iotfedsL2-cloud, ενώ τα αρχεία nginx.conf, nginx-prod.conf and nginx-ngrok μπορούν να αφαιρεθούν.
-o	Η παράμετρος server_name στα nginx.conf και nginx-prod.conf αρχεία πρέ-πει να ανταποκρίνεται στο όνομα της πλατφόρμας που δόθηκε κατά την εγ-γραφή της π.χ test-platform. 
-o	Απαιτείται στη συνέχεια η δημιουργία fullchain.pem και privkey.pem πιστο-ποιητικών , όπως για παράδειγμαμε χρήση certbot:
-certbot --manual certonly --preferred-challenges dns -d <domain name> --email <admin email>
-όπου θα ζητηθεί να καταχωρηθεί η εγγραφή DNS TXT κάτω από ένα συγκε-κριμένο domain name. Μετα τη δημιουργία των πιστοποιητικών το letsencrypt ενημερώνει τον χρήστη για ητνη τοποθεσία των αρχείων. Από την τοποθεσία αυτή τα πιστοποιητικά πρέπει να αντιγραφούν στην τοποθεσία που δηλώνεται στα αρχεία παραμέτρων του nginx, στον φάκελο δηλαδή nginx-certificates folder που πρέπει να δημιουργηθεί όπως παρακάτω:
-Στο φάκελο  iotfedsL2-cloud ο χρήστης πρέπει να δημιουργήσει τον φάκελο nginx-certificates, όπου το nginx έχει διαμορφωθεί για να βρίσκει τα αρχεία fullchain.pem και privkey.pem files και όπου πρέπει να αντιγραφούν τα πι-στοποιητικά που δημιουργήθηκαν νωρίτερα:
-* `mkdir nginx-certificates`
-* `sudo cp /etc/letsencrypt/live/{your domain}/fullchain.pem nginx-certificates/`
-* `sudo cp /etc/letsencrypt/live/{your domain}/privkey.pem nginx-certificates/`
-* `sudo chown -R {user}:{group} nginx-certificates`
-*	Εκτέλεση του symbIoTe L1/L2 Cloud services Docker Stack
-o	Η αναπτυξηά (deployment) γίνεται μέσα από τον φάκελο iotfedsL2-cloud που έχουμε δημιουργήσει και πρέπει να έχει την παρακάτω δομή:
 
 ### Δημιουργία φακέλου για την εγκατάσταση του symbIoTe Cloud σε Kubernetes
 Για την ανάπτυξη του υποσυστήματος σε Kubernetes θα πρέπει να μετασχηματίσουμε τα αρχεία που διαμορφώσαμε στα προηγούμενα βήματα για την χρήση τους από το Kubernetes. Τα δεδομένα των αρχείων θα εισαχθούν σε αντικείμενο ConfigMap. Ακόμη θα πρέπει να γίνει και η εφαρμογή των αρχείων απαραίτητων για την εγκατάστασης της πλατφόρμας. 
